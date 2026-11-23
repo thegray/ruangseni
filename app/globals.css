@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/*
+  Ruang20 design tokens.
+  Palette (from the draft logo): warm cream paper, chocolate-brown ink, a single gold accent.
+  Fills use the light brown with dark-brown ink on top; small accent text uses
+  the deeper --accent-text so it stays AA on cream.
+  Shape rule: artworks are always sharp rectangles (radius 0), panels use the
+  1.75rem double-bezel radius, buttons use rounded-xl (small ones rounded-lg), inner icon chips one step smaller.
+*/
+:root {
+  --bg: #f8efe1;
+  --surface: #fdf8ef;
+  --surface-2: #efe3cf;
+  --ink: #3a2414;
+  --ink-2: #5a3d26;
+  --muted: #7a6048;
+  --line: rgb(58 36 20 / 0.12);
+  --line-strong: rgb(58 36 20 / 0.24);
+  --accent: #c08a45;
+  --accent-ink: #3a2414;
+  --accent-text: #94601c;
+  --accent-soft: rgb(196 140 60 / 0.14);
+  --shadow: 0 30px 80px -40px rgb(58 36 20 / 0.32);
+  --glass: rgb(253 248 239 / 0.72);
+  color-scheme: light;
+}
+
+/* Chosen with the theme toggle; before first paint an inline script in the layout sets
+   data-theme from the saved choice, or from the OS setting when there is none. */
+:root[data-theme="dark"] {
+  --bg: #1a120c;
+  --surface: #22180f;
+  --surface-2: #2d2015;
+  --ink: #f3e6d2;
+  --ink-2: #dccab0;
+  --muted: #ad977c;
+  --line: rgb(243 230 210 / 0.1);
+  --line-strong: rgb(243 230 210 / 0.2);
+  --accent: #d9a14a;
+  --accent-ink: #1a120c;
+  --accent-text: #d9a14a;
+  --accent-soft: rgb(217 161 74 / 0.14);
+  --shadow: 0 30px 80px -40px rgb(0 0 0 / 0.7);
+  --glass: rgb(34 24 15 / 0.72);
+  color-scheme: dark;
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-glass: var(--glass);
+  --font-sans: var(--font-jakarta);
+  --font-heading: var(--font-ubuntu);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-yatra);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-soft: var(--shadow);
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Titles use Ubuntu; in the base layer so a font-display wordmark class still wins. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-ubuntu), ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+/* Fixed film-grain layer. Never attached to scrolling content. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+[data-theme="dark"] .grain {
+  opacity: 0.07;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
