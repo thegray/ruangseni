@@ -3,8 +3,15 @@ import { Link } from "@/components/i18n";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { artists, works, getWork, formatSize, categories, curatorPicks, newArrivals, recentlySold, worksBy } from "@/lib/data";
 import { ArtistAvatar, Container, PillLink, WorkRail } from "@/components/ui";
-import { FadeIn, LineReveal, Reveal } from "@/components/motion";
+import { FadeIn, Reveal } from "@/components/motion";
 import { getI18n } from "@/lib/i18n-server";
+import { Logo } from "@/components/logo";
+
+const KBBI_RUANG = [
+  { text: "sela-sela antara dua (deret) tiang atau antara empat tiang" },
+  { field: "Fis", text: "rongga yang berbatas atau terlingkung oleh bidang" },
+  { field: "Fis", text: "rongga yang tidak berbatas, tempat segala yang ada" },
+];
 
 export default async function Home() {
   const { t } = await getI18n();
@@ -20,11 +27,16 @@ export default async function Home() {
       <section className="pt-28 md:pt-24">
         <Container className="grid min-h-[calc(100dvh-6rem)] items-center gap-12 py-8 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-6 lg:col-span-7">
-            <h1 className="font-display text-6xl leading-[1.05] md:text-7xl lg:text-[7.5rem]">
-              <LineReveal lines={["Ruang20"]} />
-            </h1>
+            <FadeIn>
+              <div className="text-5xl md:text-6xl lg:text-[5.5rem]">
+                <Logo stacked />
+              </div>
+            </FadeIn>
             <FadeIn delay={0.35}>
-              <p className="mt-8 max-w-[38ch] text-lg leading-relaxed text-ink-2">
+              <h1 className="mt-10 text-2xl font-semibold tracking-tight text-balance lg:text-3xl">
+                {h.headline}
+              </h1>
+              <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-ink-2">
                 {h.tagline}
               </p>
               <div className="mt-10 flex flex-wrap gap-3">
@@ -68,8 +80,43 @@ export default async function Home() {
         <Container>
           <Reveal>
             <p className="text-[11px] font-medium tracking-[0.2em] text-muted uppercase">{h.whyRuangKicker}</p>
-            <h2 className="mt-4 max-w-[22ch] text-4xl font-semibold tracking-tighter text-balance md:text-6xl">
-              {h.whyRuangTitle}
+
+            {/* Dictionary entry for "ruang", quoted from KBBI; sense 3 is the one Ruang20 stands for. */}
+            <figure className="mt-8 max-w-3xl">
+              <p className="font-heading text-5xl font-normal tracking-tight md:text-7xl">
+                ru<span className="text-accent-text">·</span>ang
+              </p>
+              <ol className="mt-5 flex flex-col gap-3">
+                {KBBI_RUANG.map((d, i) => {
+                  const main = i === KBBI_RUANG.length - 1;
+                  return (
+                    <li
+                      key={i}
+                      // The sense Ruang20 stands for: a gold rule on the left, pulled out so the numbers stay aligned.
+                      className={`flex gap-4 leading-snug ${main ? "-ml-[18px] border-l-2 border-accent-text py-1 pl-4 text-ink" : "text-muted"}`}
+                    >
+                      <span className={`w-4 shrink-0 font-mono text-sm leading-[inherit] ${main ? "font-bold text-accent-text" : ""}`}>{i + 1}</span>
+                      <span className={main ? "text-lg font-medium md:text-xl" : ""}>
+                        <abbr title="nomina" className="mr-1.5 text-accent-text italic no-underline">n</abbr>
+                        {d.field && <abbr title="fisika" className="mr-1.5 text-accent-text italic no-underline">{d.field}</abbr>}
+                        {d.text}
+                        {h.kbbiGloss[i] && <span className="mt-0.5 block text-sm text-muted italic">{h.kbbiGloss[i]}</span>}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </figure>
+
+            {/* What Ruang20 is, read from sense 3. */}
+            <div className="mt-14 max-w-[62ch] space-y-4 text-lg leading-relaxed text-ink-2">
+              {h.whatIs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+
+            <h2 className="mt-20 text-2xl font-medium tracking-tight italic md:text-3xl">
+              &ldquo;{h.whyRuangTitle}&rdquo;
             </h2>
             <p className="mt-6 max-w-[56ch] text-lg leading-relaxed text-ink-2">
               {h.whyRuangText}
@@ -84,27 +131,6 @@ export default async function Home() {
               </Reveal>
             ))}
           </ol>
-        </Container>
-      </section>
-
-      {/* Why 20: the promise */}
-      <section className="py-24 md:py-32">
-        <Container className="grid gap-12 md:grid-cols-12">
-          <Reveal className="md:col-span-5">
-            <p className="text-[11px] font-medium tracking-[0.2em] text-muted uppercase">{h.why20Kicker}</p>
-            <p className="mt-4 font-display text-[9rem] leading-none md:text-[14rem]">20</p>
-          </Reveal>
-          <Reveal delay={0.1} className="md:col-span-7 md:pt-10">
-            <h2 className="max-w-[20ch] text-4xl font-semibold tracking-tighter text-balance md:text-5xl">
-              {h.why20Title}
-            </h2>
-            <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-ink-2">
-              {h.why20Text1}
-            </p>
-            <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-ink-2">
-              {h.why20Text2}
-            </p>
-          </Reveal>
         </Container>
       </section>
 

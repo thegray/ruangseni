@@ -65,7 +65,7 @@
   --font-sans: var(--font-jakarta);
   --font-heading: var(--font-ubuntu);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-yatra);
+  --font-display: var(--font-ubuntu);
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-soft: var(--shadow);
@@ -81,7 +81,7 @@ body {
   font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Titles use Ubuntu; in the base layer so a font-display wordmark class still wins. */
+/* Titles use Ubuntu. In the base layer so utility classes on a heading still win. */
 @layer base {
   h1,
   h2,

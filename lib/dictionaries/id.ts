@@ -3,7 +3,7 @@ import type { Dictionary } from "../i18n";
 export const id: Dictionary = {
   langName: "Bahasa Indonesia",
   site: {
-    description: "Ruang bagi dua puluh perupa muda Indonesia: untuk berpameran, untuk dikenal, dan untuk menjual karya.",
+    description: "Ruang20 adalah komunitas seni di Klaten: ruang bagi seniman untuk berpameran, dikenal, dan menjual karya.",
   },
   nav: {
     main: "Utama",
@@ -20,7 +20,7 @@ export const id: Dictionary = {
     toggleTheme: "Ganti tema terang atau gelap",
   },
   footer: {
-    tagline: "Ruang untuk dua puluh perupa muda: ruang berpameran, ruang dikenal, dan ruang menjual karya.",
+    tagline: "Ruang adalah tempat. Ruang20 adalah komunitas seni, tempat seniman dan pencinta seni bertemu dan tumbuh bersama.",
     see: "Lihat",
     join: "Bergabung",
     legal: "Pendampingan hukum",
@@ -48,30 +48,31 @@ export const id: Dictionary = {
   sizes: { Small: "Kecil", Medium: "Sedang", Large: "Besar" },
   sizeRanges: { Small: "hingga 60 cm", Medium: "60 sampai 100 cm", Large: "di atas 100 cm" },
   home: {
-    tagline: "Ruang bagi dua puluh perupa muda: untuk berpameran, untuk dikenal, dan untuk menjual karya.",
+    headline: "Tempat Seni Menemukan Komunitasnya",
+    tagline:
+      "Sebuah ruang untuk mempertemukan seniman, pecinta seni, dan para pendukung kreativitas. Temukan karya, kenali talenta, dan jadilah bagian dari ekosistem seni yang terus bertumbuh.",
     apply: "Daftar untuk 20 tempat",
     meet: "Kenali senimannya",
-    whyRuangKicker: "Kenapa ruang",
-    whyRuangTitle: "Seniman bisa berkarya. Yang tidak mereka punya adalah ruang.",
-    whyRuangText:
-      "Masalah terbesar seorang perupa muda jarang soal bakat. Masalahnya, karya mereka tidak punya tempat untuk pergi.",
-    spaces: [
-      { verb: "Berpameran", text: "Dinding, ruangan, dan pameran tempat karya bisa dilihat langsung." },
-      { verb: "Dikenal", text: "Nama dan wajah yang mulai dikenali kolektor dan kurator." },
-      { verb: "Menjual", text: "Pembeli yang bisa menemukan karya, dan bantuan agar penjualan berjalan adil." },
+    whyRuangKicker: "Mengapa Ruang20",
+    kbbiGloss: [] as string[],
+    whatIs: [
+      "Ruang20 berangkat dari arti ketiga itu: ruang yang tidak berbatas, tempat segala yang ada. Kami adalah komunitas seni di Klaten yang mempertemukan seniman, pecinta seni, dan para pendukung kreativitas.",
+      "Angka 20 adalah awal, dimana dua puluh seniman berbakat berkumpul dan berkarya bersama. Dari sana, ruang ini terus berkembang, bersama setiap orang yang ikut di dalamnya.",
     ],
-    why20Kicker: "Kenapa 20",
-    why20Title: "Dua puluh adalah janji.",
-    why20Text1:
-      "Dua puluh nama, dua puluh wajah, dua puluh cerita. Kami mulai dengan dua puluh perupa muda karena itu jumlah yang benar-benar bisa kami urus, dan kami dampingi sampai karyanya stabil.",
-    why20Text2:
-      "Kalau sudah berjalan lancar, Ruang20 bisa jadi ruang 30, 50, bahkan 100. Tapi semuanya berawal dari dua puluh orang pertama yang bisa kami percaya.",
-    inFocus: "Seniman pilihan",
+    whyRuangTitle: "Seniman punya karya. Dunia belum tentu punya ruang untuk melihatnya.",
+    whyRuangText:
+      "Banyak seniman muda punya bakat dan cerita untuk dibagikan. Yang sering kali belum mereka miliki adalah ruang untuk menunjukkannya kepada dunia.",
+    spaces: [
+      { verb: "Berpameran", text: "Memberikan ruang dan kesempatan bagi karya untuk dilihat, dikenal, dan diapresiasi secara langsung." },
+      { verb: "Terhubung", text: "Mempertemukan seniman dengan kolektor, kurator, dan penikmat seni yang menghargai karya mereka." },
+      { verb: "Bertumbuh", text: "Membuka peluang untuk mengembangkan karier, menjangkau audiens baru, dan mendapatkan nilai dari setiap karya." },
+    ],
+    inFocus: "Seniman Pekan Ini",
     basedIn: "Berbasis di",
     born: "Lahir",
     studiedAt: "Pendidikan",
     readProfile: "Baca profil lengkap",
-    first20: "20 Pertama",
+    first20: "20 Seniman",
     newArrivals: "Karya Terbaru",
     curatorsPick: "Pilihan Kurator",
     browse: "Jelajahi koleksi",
@@ -120,7 +121,7 @@ export const id: Dictionary = {
     closes: "Pendaftaran ditutup",
   },
   openCall: {
-    title: "20 Pertama",
+    title: "20 Seniman Pionir",
     summary:
       "Kami sedang memilih dua puluh perupa muda pertama untuk diberi ruang berpameran, dikenal, dan menjual karya, dari disiplin apa pun.",
     deadlineLabel: "30 November 2026",
@@ -131,7 +132,7 @@ export const id: Dictionary = {
   artists: {
     metaTitle: "Seniman",
     metaDescription: "Dua puluh perupa muda pertama Ruang20.",
-    title: "20 Pertama",
+    title: "20 Seniman Pionir",
     text: "Dua puluh nama, dua puluh wajah, dua puluh cerita. Perupa muda yang kami dampingi dari dekat, dari disiplin apa pun.",
     ctaTitle: "Namamu layak ada di halaman ini.",
     ctaText: "Pendaftaran terbuka untuk perupa muda dari semua disiplin. Daftar, dan kami akan menghubungimu.",

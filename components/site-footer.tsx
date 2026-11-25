@@ -1,6 +1,7 @@
 "use client";
 
 import { Link, useI18n } from "@/components/i18n";
+import { Logo } from "@/components/logo";
 
 export function SiteFooter() {
   const { t } = useI18n();
@@ -8,7 +9,9 @@ export function SiteFooter() {
     <footer className="mt-24 border-t border-line">
       <div className="mx-auto grid max-w-[1400px] gap-16 px-4 py-20 md:grid-cols-12 md:px-8">
         <div className="md:col-span-6">
-          <p className="font-display text-5xl leading-[1.15] text-ink md:text-7xl">Ruang20</p>
+          <p className="text-4xl text-ink md:text-6xl">
+            <Logo />
+          </p>
           <p className="mt-4 max-w-[42ch] text-sm leading-relaxed text-muted">{t.footer.tagline}</p>
         </div>
 

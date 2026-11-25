@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { localize, unlocalize } from "@/lib/i18n";
 import { ThemeToggle } from "./theme-toggle";
+import { Logo } from "./logo";
 
 export function SiteNav() {
   const { lang, t } = useI18n();
@@ -55,8 +56,8 @@ export function SiteNav() {
           aria-label={t.nav.main}
           className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between gap-6 px-4 md:px-8"
         >
-          <Link href="/" className="font-display text-[19px] leading-none" onClick={() => setOpen(false)}>
-            Ruang20
+          <Link href="/" className="text-[19px]" onClick={() => setOpen(false)}>
+            <Logo />
           </Link>
 
           <ul className="ml-auto hidden items-center gap-1 md:flex">

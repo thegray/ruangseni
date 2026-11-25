@@ -3,7 +3,7 @@ import type { Discipline, SizeClass, Work } from "../data";
 export const en = {
   langName: "English",
   site: {
-    description: "Space for twenty young Indonesian artists: to exhibit, to be known, and to sell their work.",
+    description: "Ruang20 is an art community in Klaten: space for artists to exhibit, to be known, and to sell their work.",
   },
   nav: {
     main: "Main",
@@ -20,7 +20,7 @@ export const en = {
     toggleTheme: "Switch between light and dark theme",
   },
   footer: {
-    tagline: "Ruang means space. Twenty young artists, given space to exhibit, to be known and to sell their work.",
+    tagline: "Ruang means space. Ruang20 is an art community where artists and art lovers meet and grow together.",
     see: "See",
     join: "Join",
     legal: "Legal support",
@@ -48,30 +48,36 @@ export const en = {
   sizes: { Small: "Small", Medium: "Medium", Large: "Large" } satisfies Record<SizeClass, string>,
   sizeRanges: { Small: "up to 60 cm", Medium: "60 to 100 cm", Large: "over 100 cm" } satisfies Record<SizeClass, string>,
   home: {
-    tagline: "Space for twenty young artists: to exhibit, to be known, and to sell their work.",
+    headline: "Where Art Finds Its People",
+    tagline:
+      "A space that brings together artists, art lovers and the people who support creativity. Discover work, get to know new talent, and become part of an art ecosystem that keeps on growing.",
     apply: "Apply for one of 20 places",
     meet: "Meet the artists",
-    whyRuangKicker: "Why ruang",
-    whyRuangTitle: "Artists can make the work. What they lack is space.",
-    whyRuangText:
-      "Ruang means space. The biggest problem for a young artist is rarely talent. It is having nowhere for the work to go.",
-    spaces: [
-      { verb: "To exhibit", text: "Walls, rooms and shows where the work can be seen in person." },
-      { verb: "To be known", text: "A name and a face that collectors and curators start to recognise." },
-      { verb: "To sell", text: "Buyers who can find the work, and help to close the sale fairly." },
+    whyRuangKicker: "Why Ruang20",
+    // English sense of each KBBI definition; the Indonesian page shows the quote alone.
+    kbbiGloss: [
+      "the gap between two (rows of) pillars, or between four pillars",
+      "physics: a cavity bounded or enclosed by planes",
+      "physics: boundless space, where all that exists has its place",
+    ] as string[],
+    whatIs: [
+      "Ruang20 starts from that third meaning: boundless space, where all that exists has its place. We are an art community in Klaten that brings together artists, art lovers and the people who support creativity.",
+      "The 20 is the beginning, where twenty talented artists come together and make work side by side. From there, the space keeps growing, with everyone who becomes part of it.",
     ],
-    why20Kicker: "Why 20",
-    why20Title: "Twenty is a promise.",
-    why20Text1:
-      "Twenty names, twenty faces, twenty stories. We start with twenty young artists because it is a number we can truly look after, staying with each of them until their work is on steady ground.",
-    why20Text2:
-      "Once it runs well, Ruang20 can become ruang 30, 50, even 100. But it all begins with the first twenty people we can trust.",
-    inFocus: "Artist in focus",
+    whyRuangTitle: "Artists have the work. The world doesn't always have the space to see it.",
+    whyRuangText:
+      "Many young artists have talent and stories to share. What they often don't have yet is the space to show them to the world.",
+    spaces: [
+      { verb: "To exhibit", text: "Giving the work the space and the chance to be seen, known and appreciated in person." },
+      { verb: "To connect", text: "Bringing artists together with collectors, curators and art lovers who value their work." },
+      { verb: "To grow", text: "Opening up chances to build a career, reach new audiences and earn value from every work." },
+    ],
+    inFocus: "Artist of the Week",
     basedIn: "Based in",
     born: "Born",
     studiedAt: "Studied at",
     readProfile: "Read the full profile",
-    first20: "The first 20",
+    first20: "20 Artists",
     newArrivals: "New Arrivals",
     curatorsPick: "Curator's Pick",
     browse: "Browse the collection",
@@ -120,7 +126,7 @@ export const en = {
     closes: "Submissions close",
   },
   openCall: {
-    title: "The first 20",
+    title: "20 Pioneer Artists",
     summary:
       "We are choosing the first twenty young artists to give space to exhibit, to be known and to sell, in any discipline.",
     deadlineLabel: "30 November 2026",
@@ -131,7 +137,7 @@ export const en = {
   artists: {
     metaTitle: "Artists",
     metaDescription: "The first twenty young artists of Ruang20.",
-    title: "The first 20",
+    title: "20 Pioneer Artists",
     text: "Twenty names, twenty faces, twenty stories. The young artists we look after closely, in any discipline.",
     ctaTitle: "Your name belongs on this page.",
     ctaText: "Applications are open to young artists of every discipline. Apply and we will be in touch.",

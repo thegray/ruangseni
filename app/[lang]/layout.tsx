@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Geist_Mono, Plus_Jakarta_Sans, Ubuntu, Yatra_One } from "next/font/google";
+import { Geist_Mono, Plus_Jakarta_Sans, Ubuntu } from "next/font/google";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { LocaleProvider } from "@/components/i18n";
@@ -19,18 +19,12 @@ const ubuntu = Ubuntu({
   variable: "--font-ubuntu",
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "700"],
+  style: ["normal", "italic"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-// Wordmark face: Latin drawn with the brush logic of Devanagari calligraphy.
-const yatra = Yatra_One({
-  variable: "--font-yatra",
-  subsets: ["latin"],
-  weight: "400",
 });
 
 export function generateStaticParams() {
@@ -53,7 +47,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html
       lang={lang}
-      className={`${jakarta.variable} ${ubuntu.variable} ${geistMono.variable} ${yatra.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${ubuntu.variable} ${geistMono.variable} h-full antialiased`}
       // The inline script below sets data-theme before hydration.
       suppressHydrationWarning
     >
