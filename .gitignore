@@ -42,3 +42,9 @@ next-env.d.ts
 
 # artist registrations (personal data + uploads)
 /data/registrations/
+
+# except the template for them
+!.env.example
+
+# Payload: local uploads (until R2 is set up)
+/media/
