@@ -4,6 +4,9 @@ import path from "path";
 import { buildConfig } from "payload";
 import sharp from "sharp";
 import { fileURLToPath } from "url";
+import { Artists } from "./collections/artists";
+import { Artworks } from "./collections/artworks";
+import { Home } from "./collections/home";
 import { Media, PrivateFiles } from "./collections/media";
 import { Users } from "./collections/users";
 
@@ -18,19 +21,20 @@ function env(name: string) {
   return value;
 }
 
-const r2 = {
+// Each bucket has its own token, so a leaked public token cannot open private files.
+const r2 = (accessKeyId: string, secretAccessKey: string) => ({
   // Browsers upload straight to R2 with a short-lived signed link, so Vercel's body limit does not apply.
   clientUploads: true,
   config: {
     region: "auto",
     endpoint: env("R2_ENDPOINT"),
-    credentials: { accessKeyId: env("R2_ACCESS_KEY_ID"), secretAccessKey: env("R2_SECRET_ACCESS_KEY") },
+    credentials: { accessKeyId, secretAccessKey },
     forcePathStyle: true,
     // Otherwise the SDK signs the checksum of an empty body into upload links and R2 rejects the file.
     requestChecksumCalculation: "WHEN_REQUIRED",
     responseChecksumValidation: "WHEN_REQUIRED",
   },
-} as const;
+}) as const;
 
 const publicUrl = env("R2_PUBLIC_URL").replace(/\/+$/, "");
 
@@ -39,7 +43,8 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: dirname },
   },
-  collections: [Users, Media, PrivateFiles],
+  collections: [Artists, Artworks, Media, PrivateFiles, Users],
+  globals: [Home],
   secret: env("PAYLOAD_SECRET"),
   db: postgresAdapter({
     pool: { connectionString: env("DATABASE_URL") },
@@ -48,7 +53,7 @@ export default buildConfig({
   }),
   plugins: [
     s3Storage({
-      ...r2,
+      ...r2(env("R2_ACCESS_KEY_ID"), env("R2_SECRET_ACCESS_KEY")),
       bucket: env("R2_PUBLIC_BUCKET"),
       collections: {
         media: {
@@ -61,7 +66,7 @@ export default buildConfig({
       },
     }),
     s3Storage({
-      ...r2,
+      ...r2(env("R2_PRIVATE_ACCESS_KEY_ID"), env("R2_PRIVATE_SECRET_ACCESS_KEY")),
       bucket: env("R2_PRIVATE_BUCKET"),
       collections: { "private-files": true },
     }),

@@ -2,6 +2,8 @@
 #   blender -b path/to/Art_Room.blend --python scripts/export-gallery.py -- public/gallery art-room
 #   blender -b path/to/brutalist_A_final.blend --python scripts/export-gallery.py -- public/gallery brutalist
 # Writes <slug>.glb (Draco-compressed) and <slug>.json (wall slots for paintings + the file's camera view).
+# The site reads the .glb, .jpg and .hdr files from the public R2 bucket: upload them to a new gallery/vN folder there
+# and change GALLERY in app/[lang]/gallery/page.tsx. A new folder keeps cached models from mixing with new slots.
 # Procedural materials export as flat colours; bake them to image textures in Blender for full detail.
 import bpy, sys, json, math, mathutils, os
 from mathutils.bvhtree import BVHTree
@@ -93,7 +95,6 @@ data = {
   "camera": {"position": g(cam.matrix_world.translation),
              "target": g(cam.matrix_world.translation + cam.matrix_world.to_quaternion() @ V((0,0,-6)))},
 }
-json.dump(data, open(f"{out}/{slug}.json", "w"), indent=1)
 print("SLOTS", len(slots))
 # Drop image textures missing from disk; otherwise the exporter keeps their factors (e.g. full-white emission).
 for mat in bpy.data.materials:
@@ -122,6 +123,8 @@ for mat in bpy.data.materials:
             print("FLAT", mat.name, [round(v, 2) for v in n.inputs['Base Color'].default_value[:3]])
 bpy.ops.export_scene.gltf(filepath=f"{out}/{slug}.glb", export_format='GLB', use_renderable=True, export_apply=True,
     export_cameras=False, export_lights=False, export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6)
+data["download"] = os.path.getsize(f"{out}/{slug}.glb")  # bytes, shown before entering the room
+json.dump(data, open(f"{out}/{slug}.json", "w"), indent=1)
 
 # Collision proxy for first-person walking: only meshes at walking height next to reachable floor,
 # with flat areas dissolved so the browser can build its collision tree quickly.

@@ -2,30 +2,34 @@ import type { Metadata } from "next";
 import { Link } from "@/components/i18n";
 import { notFound } from "next/navigation";
 import { ArrowLeft, SealCheck, Trophy } from "@phosphor-icons/react/dist/ssr";
-import { artists, getArtist, worksBy } from "@/lib/data";
+import { getArtists, getCatalogue } from "@/lib/catalogue";
 import { ArtistAvatar, ArtworkCard, Bezel, Container } from "@/components/ui";
 import { FadeIn, LineReveal, Reveal } from "@/components/motion";
 import { getI18n } from "@/lib/i18n-server";
 
-export function generateStaticParams() {
-  return artists.map((a) => ({ slug: a.slug }));
+// Artists and works come from /admin; changes show up within a minute.
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return (await getArtists()).map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/[lang]/artists/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const artist = getArtist(slug);
+  const artist = (await getArtists()).find((a) => a.slug === slug);
   if (!artist) return {};
   return { title: artist.name, description: artist.short };
 }
 
 export default async function ArtistPage(props: PageProps<"/[lang]/artists/[slug]">) {
   const { slug } = await props.params;
-  const artist = getArtist(slug);
+  const artist = (await getArtists()).find((a) => a.slug === slug);
   if (!artist) notFound();
-  const aw = worksBy(artist.slug);
+  const aw = (await getCatalogue()).filter((w) => w.artist === artist.slug);
   const { t } = await getI18n();
   const p = t.artist;
   const [first, ...rest] = artist.name.split(" ");
+  const born = [artist.bornPlace, artist.bornYear].filter(Boolean).join(", ");
 
   return (
     <>
@@ -38,7 +42,7 @@ export default async function ArtistPage(props: PageProps<"/[lang]/artists/[slug
         <div className="mt-10 grid gap-12 md:grid-cols-12">
           <div className="md:col-span-8">
             <h1 className="text-6xl leading-[0.92] font-semibold tracking-[-0.045em] md:text-8xl lg:text-9xl">
-              <LineReveal lines={[first, rest.join(" ")]} />
+              <LineReveal lines={[first, rest.join(" ")].filter(Boolean)} />
             </h1>
             <FadeIn delay={0.3}>
               <p className="mt-8 max-w-[48ch] text-xl leading-relaxed text-ink-2">{artist.short}</p>
@@ -87,22 +91,24 @@ export default async function ArtistPage(props: PageProps<"/[lang]/artists/[slug
                 <dt className="text-muted">{p.discipline}</dt>
                 <dd className="mt-1">{t.categories[artist.discipline]}</dd>
               </div>
-              <div>
-                <dt className="text-muted">{p.born}</dt>
-                <dd className="mt-1">
-                  {artist.bornPlace}, {artist.bornYear}
-                </dd>
-              </div>
+              {born && (
+                <div>
+                  <dt className="text-muted">{p.born}</dt>
+                  <dd className="mt-1">{born}</dd>
+                </div>
+              )}
               <div>
                 <dt className="text-muted">{p.basedIn}</dt>
                 <dd className="mt-1">
                   {artist.base}, {artist.province}
                 </dd>
               </div>
-              <div>
-                <dt className="text-muted">{p.education}</dt>
-                <dd className="mt-1">{artist.education}</dd>
-              </div>
+              {artist.education && (
+                <div>
+                  <dt className="text-muted">{p.education}</dt>
+                  <dd className="mt-1">{artist.education}</dd>
+                </div>
+              )}
             </dl>
 
             {artist.awards.length > 0 && (
@@ -127,7 +133,7 @@ export default async function ArtistPage(props: PageProps<"/[lang]/artists/[slug
             <h3 className="mt-14 text-lg font-semibold">{p.exhibitions}</h3>
             <ol className="mt-4 space-y-5">
               {artist.exhibitions.map((e) => (
-                <li key={e.year} className="grid grid-cols-[4rem_1fr] gap-4">
+                <li key={`${e.year}-${e.title}`} className="grid grid-cols-[4rem_1fr] gap-4">
                   <span className="font-mono text-sm text-muted">{e.year}</span>
                   <span>
                     <span className="font-medium">{e.title}</span>

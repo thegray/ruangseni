@@ -18,7 +18,7 @@ export function CollectionGrid({
   initialCategory = "All",
 }: {
   works: Work[];
-  sizeOf: Record<string, SizeClass>;
+  sizeOf: Record<string, SizeClass | undefined>;
   artistNames: Record<string, string>;
   categories: Discipline[];
   initialSize?: "All" | SizeClass;

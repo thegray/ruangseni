@@ -106,8 +106,6 @@ export const en = {
           "Space to sell, with enquiries handled for you",
           "Close support until your practice is steady",
         ],
-        href: "/membership",
-        link: "See what members get",
       },
       {
         who: "For collectors and curators",

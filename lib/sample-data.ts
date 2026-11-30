@@ -36,7 +36,7 @@ const monet = (slug: string, title: string, w: number, h: number, pixelsH: numbe
   artist: "claude-monet",
   category: "Painting",
   medium: "Oil on canvas",
-  size: { w, h },
+  size: { w, h, unit: "cm" },
   image: `/artists/claude-monet/${slug}.jpg`,
   pixels: { w: 960, h: pixelsH },
   ipStatus: "Public domain",

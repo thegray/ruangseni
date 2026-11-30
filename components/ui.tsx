@@ -1,11 +1,37 @@
 "use client";
 
-import Image from "next/image";
-import type { CSSProperties, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import type { Artist, Work } from "@/lib/data";
 import { formatSize } from "@/lib/data";
 import { Link, useI18n } from "./i18n";
+
+/** An uploaded image, straight from R2. The browser picks a copy from srcSet that fits the width given in sizes. */
+export function MediaImage({
+  src,
+  srcSet,
+  sizes,
+  alt,
+  priority = false,
+  fill = false,
+  className = "",
+  ...props
+}: ComponentProps<"img"> & { alt: string; priority?: boolean; fill?: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- the copies are already resized; next/image would send them through Vercel
+    <img
+      {...props}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      decoding="async"
+      sizes={sizes}
+      srcSet={srcSet || undefined}
+      src={src}
+      alt={alt}
+      className={`${fill ? "absolute inset-0 size-full " : ""}${className}`}
+    />
+  );
+}
 
 /** Pill CTA with the nested trailing icon. */
 export function PillLink({
@@ -79,8 +105,9 @@ export function ArtworkCard({
   return (
     <Link href={`/collection/${work.slug}`} className="group block">
       <div className="overflow-hidden bg-surface-2">
-        <Image
+        <MediaImage
           src={work.image}
+          srcSet={work.imageSet}
           alt={`${work.title}, ${work.medium.toLowerCase()}${artistName ? `, ${t.common.by(artistName)}` : ""}`}
           width={work.pixels.w}
           height={work.pixels.h}
@@ -147,8 +174,10 @@ export function ArtistAvatar({ artist, className = "" }: { artist: Artist; class
   const { t } = useI18n();
   if (artist.portrait)
     return (
-      <Image
+      <MediaImage
         src={artist.portrait}
+        srcSet={artist.portraitSet}
+        sizes="16rem"
         alt={t.common.portraitOf(artist.name)}
         width={210}
         height={237}

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Link } from "@/components/i18n";
 import { ArrowUpRight, Plus } from "@phosphor-icons/react/dist/ssr";
-import { artists, worksBy } from "@/lib/data";
-import { ArtistAvatar, Container } from "@/components/ui";
+import { getArtists, getCatalogue } from "@/lib/catalogue";
+import { ArtistAvatar, Container, MediaImage } from "@/components/ui";
 import { FadeIn, LineReveal, Reveal } from "@/components/motion";
 import { getI18n } from "@/lib/i18n-server";
+
+// Artists and works come from /admin; changes show up within a minute.
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -14,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ArtistsPage() {
   const { t } = await getI18n();
+  const [artists, works] = await Promise.all([getArtists(), getCatalogue()]);
   return (
     <Container className="pt-36 pb-24 md:pt-40">
       <h1 className="text-5xl font-semibold tracking-tighter md:text-7xl">
@@ -27,7 +30,7 @@ export default async function ArtistsPage() {
 
       <ul className="mt-16 grid gap-6 md:grid-cols-2">
         {artists.map((a) => {
-          const aw = worksBy(a.slug);
+          const aw = works.filter((w) => w.artist === a.slug);
           return (
             <Reveal as="li" key={a.slug}>
               <Link
@@ -38,8 +41,9 @@ export default async function ArtistsPage() {
                   <div className="grid grid-cols-3 gap-px bg-line">
                     {aw.slice(0, 3).map((w) => (
                       <div key={w.slug} className="relative aspect-[3/4] overflow-hidden">
-                        <Image
+                        <MediaImage
                           src={w.image}
+                          srcSet={w.imageSet}
                           alt=""
                           fill
                           sizes="(min-width: 768px) 16vw, 33vw"

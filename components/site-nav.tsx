@@ -17,7 +17,6 @@ export function SiteNav() {
     { href: "/collection", label: t.nav.collection },
     { href: "/gallery", label: t.nav.gallery },
     { href: "/artists", label: t.nav.artists },
-    { href: "/membership", label: t.nav.membership },
     { href: "/about", label: t.nav.about },
   ];
   // Same page in the other language.

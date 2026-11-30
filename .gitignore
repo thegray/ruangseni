@@ -48,3 +48,8 @@ next-env.d.ts
 
 # Payload: local uploads (until R2 is set up)
 /media/
+
+# original media, now on R2; kept locally until production is seeded (the .json files are part of the app)
+/public/artists/
+/public/gallery/*
+!/public/gallery/*.json

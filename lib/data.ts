@@ -6,14 +6,18 @@ import { sampleArtists, sampleWorks } from "./sample-data";
 
 export type Discipline = "Painting" | "Sculpture" | "Printmaking" | "Photography" | "Textile" | "Mixed media";
 
+/** Centimetres per unit. */
+export const sizeUnits = { mm: 0.1, cm: 1, m: 100, in: 2.54, ft: 30.48 };
+
 export type Work = {
   slug: string;
   title: string;
   originalTitle?: string;
   artist: string; // artist slug
   medium: string;
-  size: { w: number; h: number }; // centimetres, as listed in the catalogue
+  size?: { w: number; h: number; unit: keyof typeof sizeUnits };
   image: string;
+  imageSet?: string; // srcset of the resized copies
   pixels: { w: number; h: number };
   ipStatus: "Recorded" | "In process" | "Public domain"; // Recorded / In process are sample statuses, not legal records
   category: Discipline;
@@ -28,13 +32,14 @@ export type Artist = {
   slug: string;
   name: string;
   portrait?: string;
+  portraitSet?: string; // srcset of the resized copies
   discipline: Discipline;
-  bornPlace: string;
-  bornYear: number;
+  bornPlace?: string;
+  bornYear?: number;
   base: string;
   province: string;
-  education: string;
-  short: string;
+  education?: string;
+  short?: string;
   bio: string[];
   themes: string[];
   awards: { title: string; detail: string }[];
@@ -94,7 +99,7 @@ const eric = (
   title,
   artist: "eric-pradana",
   medium: "Acrylic on canvas",
-  size: { w, h },
+  size: { w, h, unit: "cm" },
   image: `/artists/eric-pradana/${n}.jpg`,
   pixels: { w: pw, h: ph },
   ipStatus: "Recorded",
@@ -126,34 +131,23 @@ export const works: Work[] = [
   ...sampleWorks,
 ];
 
-export const curatorPicks = () => works.filter((w) => w.curatorPick);
-// shortcut: array order stands in for listing date; add a listedAt field once works come from a database.
-export const newArrivals = () => works.filter((w) => !w.sold).slice(-6).reverse();
-export const recentlySold = () => works.filter((w) => w.sold);
-
-export function getArtist(slug: string) {
-  return artists.find((a) => a.slug === slug);
-}
-
-export function getWork(slug: string) {
-  return works.find((w) => w.slug === slug);
-}
-
-export function worksBy(artistSlug: string) {
-  return works.filter((w) => w.artist === artistSlug);
-}
-
 export type SizeClass = "Small" | "Medium" | "Large";
 
-export function sizeClass(w: Work): SizeClass {
-  const longest = Math.max(w.size.w, w.size.h);
+export function sizeCm({ size }: Pick<Work, "size">) {
+  return size && { w: size.w * sizeUnits[size.unit], h: size.h * sizeUnits[size.unit] };
+}
+
+export function sizeClass(w: Work): SizeClass | undefined {
+  const cm = sizeCm(w);
+  if (!cm) return;
+  const longest = Math.max(cm.w, cm.h);
   if (longest <= 60) return "Small";
   if (longest <= 100) return "Medium";
   return "Large";
 }
 
-export function formatSize(w: Work) {
-  return `${w.size.w} x ${w.size.h} cm`;
+export function formatSize({ size }: Pick<Work, "size">) {
+  return size ? `${size.w} x ${size.h} ${size.unit}` : "";
 }
 
 // PLACEHOLDER open call: dates, venue and selection size are invented for the demo.

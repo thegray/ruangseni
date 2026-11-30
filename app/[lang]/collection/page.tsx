@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { artists, categories, sizeClass, works, type Discipline, type SizeClass } from "@/lib/data";
+import { categories, sizeClass, type Discipline, type SizeClass } from "@/lib/data";
 import { Container } from "@/components/ui";
 import { CollectionGrid } from "@/components/collection-grid";
 import { FadeIn, LineReveal } from "@/components/motion";
+import { getCatalogue } from "@/lib/catalogue";
 import { getI18n } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,8 +18,9 @@ export default async function CollectionPage(props: PageProps<"/[lang]/collectio
   // Only accept known values from the URL; anything else falls back to "All".
   const initialSize = sizes.find((s) => s === size) ?? "All";
   const initialCategory = categories.find((c) => c === category) ?? ("All" as const);
+  const works = await getCatalogue();
   const sizeOf = Object.fromEntries(works.map((w) => [w.slug, sizeClass(w)]));
-  const artistNames = Object.fromEntries(artists.map((a) => [a.slug, a.name]));
+  const artistNames = Object.fromEntries(works.map((w) => [w.artist, w.artistName]));
   const { t } = await getI18n();
 
   return (

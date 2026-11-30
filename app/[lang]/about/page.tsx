@@ -39,10 +39,12 @@ export default async function AboutPage() {
                       </li>
                     ))}
                   </ul>
-                  <Link href={c.href} className="group mt-8 inline-flex items-center gap-2 text-sm font-medium">
-                    {c.link}
-                    <ArrowRight size={16} weight="light" className="transition-transform duration-500 ease-spring group-hover:translate-x-1" />
-                  </Link>
+                  {c.href && (
+                    <Link href={c.href} className="group mt-8 inline-flex items-center gap-2 text-sm font-medium">
+                      {c.link}
+                      <ArrowRight size={16} weight="light" className="transition-transform duration-500 ease-spring group-hover:translate-x-1" />
+                    </Link>
+                  )}
                 </Bezel>
               </Reveal>
             ))}

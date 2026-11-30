@@ -66,6 +66,7 @@ export function RoomPicker({
                 <div className="overflow-hidden rounded-[calc(2rem-0.375rem)] bg-surface p-2 shadow-[inset_0_1px_1px_rgb(255_255_255/0.12)]">
                   <div className="overflow-hidden rounded-[calc(2rem-0.375rem-0.5rem)] bg-surface-2">
                     <Image
+                      unoptimized // straight from R2
                       src={room.preview}
                       alt={g.renderAlt(room.label)}
                       width={1600}
@@ -99,6 +100,7 @@ export function RoomPicker({
           <div className="grid md:grid-cols-[1.45fr_1fr]">
             <div className="p-2">
               <Image
+                unoptimized // straight from R2
                 src={preview.preview}
                 alt={g.renderAlt(preview.label)}
                 width={1600}

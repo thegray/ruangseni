@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, SquaresFour } from "@phosphor-icons/react";
 import { Modal } from "./modal";
 import { RoomPicker } from "./room-picker";
-import type { Work } from "@/lib/data";
+import { formatSize, type Work } from "@/lib/data";
 import { useI18n } from "./i18n";
 
 export type GalleryWork = Pick<Work, "slug" | "title" | "medium" | "size" | "image" | "pixels"> & { artistName: string };
@@ -16,6 +16,7 @@ export type GalleryRoom = {
   id: string;
   label: string;
   model: string;
+  environment: string; // HDR lighting
   collision: string; // simplified walls and floors for first-person walking
   credit: { name: string; url: string }; // author of the 3D model
   description: string;
@@ -48,6 +49,7 @@ export function GalleryView({ rooms, works }: { rooms: GalleryRoom[]; works: Gal
   const g = t.gallery;
   const count = Math.min(works.length, room.slots.length);
   const step = (d: number) => {
+    if (!count) return;
     const from = active ?? go.stop ?? (d > 0 ? -1 : 0);
     setGo({ stop: (from + d + count) % count });
   };
@@ -120,7 +122,7 @@ export function GalleryView({ rooms, works }: { rooms: GalleryRoom[]; works: Gal
               <>
                 <p className="truncate font-medium">{work.title}</p>
                 <p className="truncate text-sm text-muted">
-                  {work.artistName} · {work.medium} · {work.size.w} × {work.size.h} cm
+                  {[work.artistName, work.medium, formatSize(work)].filter(Boolean).join(" · ")}
                 </p>
               </>
             ) : (
@@ -157,6 +159,7 @@ export function GalleryView({ rooms, works }: { rooms: GalleryRoom[]; works: Gal
               {/* eslint-disable-next-line @next/next/no-img-element -- already loaded as a texture, plain img reuses the cache */}
               <img
                 src={shown.image}
+                crossOrigin="anonymous" // same request mode as the texture, so the browser reuses it
                 alt={shown.title}
                 width={shown.pixels.w}
                 height={shown.pixels.h}
@@ -172,10 +175,12 @@ export function GalleryView({ rooms, works }: { rooms: GalleryRoom[]; works: Gal
                 <dd>{shown.artistName}</dd>
                 <dt className="text-muted">{g.medium}</dt>
                 <dd>{shown.medium}</dd>
-                <dt className="text-muted">{g.size}</dt>
-                <dd>
-                  {shown.size.w} × {shown.size.h} cm
-                </dd>
+                {shown.size && (
+                  <>
+                    <dt className="text-muted">{g.size}</dt>
+                    <dd>{formatSize(shown)}</dd>
+                  </>
+                )}
               </dl>
               <Link
                 href={`/collection/${shown.slug}`}

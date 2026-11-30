@@ -24,9 +24,6 @@ export function SiteFooter() {
           </div>
           <div className="flex flex-col gap-3">
             <p className="text-muted">{t.footer.join}</p>
-            <Link href="/membership" className="hover:text-accent-text">{t.nav.membership}</Link>
-            <Link href="/membership#legal" className="hover:text-accent-text">{t.footer.legal}</Link>
-            <Link href="/membership#ip" className="hover:text-accent-text">{t.footer.rights}</Link>
             <Link href="/register" className="hover:text-accent-text">{t.nav.register}</Link>
           </div>
           <div className="col-span-2 flex flex-col gap-3 md:col-span-1">

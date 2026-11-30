@@ -101,8 +101,6 @@ export const id: Dictionary = {
           "Ruang menjual, dengan pertanyaan pembeli yang kami tangani",
           "Pendampingan dekat sampai praktik berkaryamu stabil",
         ],
-        href: "/membership",
-        link: "Lihat yang didapat anggota",
       },
       {
         who: "Untuk kolektor dan kurator",

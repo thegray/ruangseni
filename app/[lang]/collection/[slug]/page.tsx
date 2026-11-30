@@ -1,30 +1,28 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Link } from "@/components/i18n";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, SealCheck, HourglassMedium } from "@phosphor-icons/react/dist/ssr";
-import { formatSize, getArtist, getWork, works, worksBy } from "@/lib/data";
-import { ArtworkCard, Bezel, Container, PillLink } from "@/components/ui";
+import { getCatalogue } from "@/lib/catalogue";
+import { formatSize } from "@/lib/data";
+import { ArtworkCard, Bezel, Container, MediaImage, PillLink } from "@/components/ui";
 import { FadeIn, Reveal } from "@/components/motion";
 import { getI18n } from "@/lib/i18n-server";
 
-export function generateStaticParams() {
-  return works.map((w) => ({ slug: w.slug }));
-}
+// Works are edited in /admin, so render from the database on each request.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(props: PageProps<"/[lang]/collection/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const work = getWork(slug);
+  const work = (await getCatalogue()).find((w) => w.slug === slug);
   if (!work) return {};
-  const artist = getArtist(work.artist);
-  return { title: `${work.title}, ${artist?.name}`, description: `${work.medium}, ${formatSize(work)}.` };
+  return { title: `${work.title}, ${work.artistName}`, description: `${[work.medium, formatSize(work)].filter(Boolean).join(", ")}.` };
 }
 
 export default async function WorkPage(props: PageProps<"/[lang]/collection/[slug]">) {
   const { slug } = await props.params;
-  const work = getWork(slug);
+  const works = await getCatalogue();
+  const work = works.find((w) => w.slug === slug);
   if (!work) notFound();
-  const artist = getArtist(work.artist)!;
   const { t } = await getI18n();
   const p = t.work;
   const rights = p.rights;
@@ -32,9 +30,7 @@ export default async function WorkPage(props: PageProps<"/[lang]/collection/[slu
   const index = works.findIndex((w) => w.slug === work.slug);
   const prev = works[(index - 1 + works.length) % works.length];
   const next = works[(index + 1) % works.length];
-  const more = worksBy(artist.slug)
-    .filter((w) => w.slug !== work.slug)
-    .slice(0, 3);
+  const more = works.filter((w) => w.artist === work.artist && w.slug !== work.slug).slice(0, 3);
 
   return (
     <>
@@ -47,9 +43,10 @@ export default async function WorkPage(props: PageProps<"/[lang]/collection/[slu
         <div className="mt-8 grid gap-12 lg:grid-cols-12 lg:gap-16">
           <FadeIn className="lg:col-span-7">
             <div className="flex justify-center bg-surface-2 p-6 md:p-12">
-              <Image
+              <MediaImage
                 src={work.image}
-                alt={`${work.title}, ${work.medium.toLowerCase()}, ${t.common.by(artist.name)}`}
+                srcSet={work.imageSet}
+                alt={`${work.title}, ${work.medium.toLowerCase()}, ${t.common.by(work.artistName)}`}
                 width={work.pixels.w}
                 height={work.pixels.h}
                 priority
@@ -60,8 +57,8 @@ export default async function WorkPage(props: PageProps<"/[lang]/collection/[slu
           </FadeIn>
 
           <FadeIn delay={0.15} className="lg:col-span-5 lg:pt-6">
-            <Link href={`/artists/${artist.slug}`} className="text-sm text-muted hover:text-accent-text">
-              {artist.name}
+            <Link href={`/artists/${work.artist}`} className="text-sm text-muted hover:text-accent-text">
+              {work.artistName}
             </Link>
             <h1 className="mt-2 text-4xl leading-[1.05] font-semibold tracking-tighter md:text-5xl">{work.title}</h1>
             {work.sold && <p className="mt-3 text-sm font-medium text-accent-text">{t.common.sold}</p>}
@@ -69,15 +66,19 @@ export default async function WorkPage(props: PageProps<"/[lang]/collection/[slu
               <p className="mt-2 text-lg text-muted italic">{work.originalTitle}</p>
             )}
 
+            {work.description && <p className="mt-6 leading-relaxed whitespace-pre-line text-ink-2">{work.description}</p>}
+
             <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-line pt-6 text-sm">
               <div>
                 <dt className="text-muted">{p.medium}</dt>
                 <dd className="mt-1">{work.medium}</dd>
               </div>
-              <div>
-                <dt className="text-muted">{p.dimensions}</dt>
-                <dd className="mt-1 font-mono">{formatSize(work)}</dd>
-              </div>
+              {work.size && (
+                <div>
+                  <dt className="text-muted">{p.dimensions}</dt>
+                  <dd className="mt-1 font-mono">{formatSize(work)}</dd>
+                </div>
+              )}
             </dl>
 
             <Bezel className="mt-10" core="flex items-start gap-4 p-6">
@@ -94,7 +95,7 @@ export default async function WorkPage(props: PageProps<"/[lang]/collection/[slu
 
             <div className="mt-10">
               <PillLink
-                href={`mailto:hello@ruang20.com?subject=${encodeURIComponent(`${work.sold ? p.subjectSimilar : p.subjectEnquiry}: ${work.title}, ${artist.name}`)}`}
+                href={`mailto:hello@ruang20.com?subject=${encodeURIComponent(`${work.sold ? p.subjectSimilar : p.subjectEnquiry}: ${work.title}, ${work.artistName}`)}`}
               >
                 {work.sold ? p.askSimilar : p.enquire}
               </PillLink>
@@ -119,7 +120,7 @@ export default async function WorkPage(props: PageProps<"/[lang]/collection/[slu
         <section className="py-24">
           <Container>
             <Reveal>
-              <h2 className="text-3xl font-semibold tracking-tighter md:text-4xl">{p.moreBy(artist.name)}</h2>
+              <h2 className="text-3xl font-semibold tracking-tighter md:text-4xl">{p.moreBy(work.artistName)}</h2>
             </Reveal>
             <div className="mt-10 grid items-start gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {more.map((w, i) => (

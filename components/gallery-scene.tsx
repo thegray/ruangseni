@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { Environment, useGLTF, useTexture } from "@react-three/drei";
 import { Box3, Euler, Line3, Mesh, SRGBColorSpace, Vector3 } from "three";
 import { MeshBVH } from "three-mesh-bvh";
+import { sizeCm } from "@/lib/data";
 import type { GalleryRoom, GalleryWork } from "./gallery-view";
 
 type Vec3 = [number, number, number];
@@ -38,8 +39,10 @@ function Painting({
     t.colorSpace = SRGBColorSpace;
   });
   // Catalogue size in cm sets the scale; image pixels set the aspect so the picture is never stretched.
-  const scale = Math.min(1, MAX_W / (work.size.w / 100), MAX_H / (work.size.h / 100));
-  const w = (work.size.w / 100) * scale;
+  // A work without a size hangs one metre wide.
+  const cm = sizeCm(work) ?? { w: 100, h: (100 * work.pixels.h) / work.pixels.w };
+  const scale = Math.min(1, MAX_W / (cm.w / 100), MAX_H / (cm.h / 100));
+  const w = (cm.w / 100) * scale;
   const h = w * (work.pixels.h / work.pixels.w);
   const [nx, , nz] = slot.normal;
   const [x, y, z] = slot.position;
@@ -263,7 +266,7 @@ export default function GalleryScene({
         {hung.map((work, i) => (
           <Painting key={work.slug} work={work} slot={room.slots[i]} onSelect={() => onSelect(i)} />
         ))}
-        <Environment files="/gallery/env.hdr" environmentIntensity={0.45} />
+        <Environment files={room.environment} environmentIntensity={0.45} />
         <Player collision={room.collision} slots={room.slots.slice(0, hung.length)} spawn={spawn} onLook={onLook} />
       </Suspense>
       <hemisphereLight args={["#ffffff", "#8a8680", 0.35]} />
