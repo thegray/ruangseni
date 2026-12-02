@@ -62,10 +62,10 @@
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
   --color-glass: var(--glass);
-  --font-sans: var(--font-jakarta);
-  --font-heading: var(--font-ubuntu);
+  --font-sans: var(--font-barlow);
+  --font-heading: var(--font-barlow);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-ubuntu);
+  --font-display: var(--font-barlow);
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-soft: var(--shadow);
@@ -78,10 +78,10 @@ html {
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Titles use Ubuntu. In the base layer so utility classes on a heading still win. */
+/* Titles use the heading font. In the base layer so utility classes on a heading still win. */
 @layer base {
   h1,
   h2,
@@ -89,7 +89,7 @@ body {
   h4,
   h5,
   h6 {
-    font-family: var(--font-ubuntu), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
   }
 }
 

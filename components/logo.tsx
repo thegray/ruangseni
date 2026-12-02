@@ -14,7 +14,7 @@ export function LogoMark({ className = "" }: { className?: string }) {
 /** Mark + wordmark. Inline for the nav and footer; stacked for the hero. Size it with font-size. */
 export function Logo({ stacked = false, className = "" }: { stacked?: boolean; className?: string }) {
   const word = (
-    <span className="font-heading font-bold tracking-[0.04em] uppercase">
+    <span className="font-(family-name:--font-ubuntu) font-bold tracking-[0.04em] uppercase">
       Ruang<span style={{ color: LOGO_ORANGE }}>20</span>
     </span>
   );

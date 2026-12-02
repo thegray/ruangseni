@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Geist_Mono, Plus_Jakarta_Sans, Ubuntu } from "next/font/google";
+import { Barlow, Geist_Mono, Ubuntu } from "next/font/google";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { LocaleProvider } from "@/components/i18n";
@@ -8,18 +8,19 @@ import { hasLocale, locales } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n-server";
 import "../globals.css";
 
-// Body copy.
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+// Headings and body copy. Barlow is not a variable font, so each weight the site uses is listed.
+const barlow = Barlow({
+  variable: "--font-barlow",
   subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
 });
 
-// Headings. Ubuntu has no 600, so font-semibold headings render at 700.
+// The RUANG20 wordmark in the logo only.
 const ubuntu = Ubuntu({
   variable: "--font-ubuntu",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "700"],
-  style: ["normal", "italic"],
+  subsets: ["latin"],
+  weight: "700",
 });
 
 const geistMono = Geist_Mono({
@@ -47,7 +48,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html
       lang={lang}
-      className={`${jakarta.variable} ${ubuntu.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${barlow.variable} ${ubuntu.variable} ${geistMono.variable} h-full antialiased`}
       // The inline script below sets data-theme before hydration.
       suppressHydrationWarning
     >
