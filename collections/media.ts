@@ -32,7 +32,7 @@ export const Media: CollectionConfig = {
   },
 };
 
-/** Registration photos and documents. Stored in the private R2 bucket: superadmins only, served through the app. */
+/** Private documents. Stored in the private R2 bucket: superadmins only, served through the app. */
 export const PrivateFiles: CollectionConfig = {
   slug: "private-files",
   access: { create: superAdminOnly, read: superAdminOnly, update: superAdminOnly, delete: superAdminOnly },

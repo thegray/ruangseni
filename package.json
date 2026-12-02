@@ -9,8 +9,7 @@
     "lint": "eslint",
     "payload": "payload",
     "generate:types": "payload generate:types",
-    "generate:importmap": "payload generate:importmap",
-    "vercel-build": "if [ \"$VERCEL_ENV\" = production ]; then payload migrate || exit 1; fi; next build"
+    "generate:importmap": "payload generate:importmap"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",

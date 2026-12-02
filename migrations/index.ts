@@ -6,6 +6,7 @@ import * as migration_20261129_145522_first_superadmin from './20261129_145522_f
 import * as migration_20261129_155334_home from './20261129_155334_home';
 import * as migration_20261129_170637_media_sizes from './20261129_170637_media_sizes';
 import * as migration_20261130_145543_artwork_size_title from './20261130_145543_artwork_size_title';
+import * as migration_20261202_123621_registration from './20261202_123621_registration';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261130_145543_artwork_size_title.up,
     down: migration_20261130_145543_artwork_size_title.down,
-    name: '20261130_145543_artwork_size_title'
+    name: '20261130_145543_artwork_size_title',
+  },
+  {
+    up: migration_20261202_123621_registration.up,
+    down: migration_20261202_123621_registration.down,
+    name: '20261202_123621_registration'
   },
 ];

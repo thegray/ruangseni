@@ -1,8 +1,10 @@
 "use server";
 
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { randomBytes } from "node:crypto";
+import config from "@payload-config";
+import { commitTransaction, createLocalReq, getPayload, initTransaction, killTransaction, ValidationError } from "payload";
+import { slugify } from "payload/shared";
+import { categories } from "@/lib/data";
 import { dictionaries, hasLocale } from "@/lib/i18n";
 
 export type RegisterState =
@@ -10,15 +12,7 @@ export type RegisterState =
   | { status: "error"; message: string; errors: Record<string, string> }
   | { status: "success"; reference: string; name: string; email: string };
 
-const MAX_FILES = 5;
-const MAX_FILE_BYTES = 4 * 1024 * 1024;
-const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-
-// Submissions are written to ./data/registrations (git-ignored). Swap this for a
-// database or CRM when the association has one.
-const STORE = path.join(process.cwd(), "data", "registrations");
-
-const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
+const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim().slice(0, 2000);
 
 export async function registerArtist(_prev: RegisterState, fd: FormData): Promise<RegisterState> {
   const errors: Record<string, string> = {};
@@ -41,8 +35,6 @@ export async function registerArtist(_prev: RegisterState, fd: FormData): Promis
     bio: text(fd, "bio"),
     portfolioUrl: text(fd, "portfolioUrl"),
     instagram: text(fd, "instagram").replace(/^@/, ""),
-    worksNote: text(fd, "worksNote"),
-    services: fd.getAll("services").map(String),
     howHeard: text(fd, "howHeard"),
     ownership: fd.get("ownership") === "on",
     dataConsent: fd.get("dataConsent") === "on",
@@ -54,7 +46,8 @@ export async function registerArtist(_prev: RegisterState, fd: FormData): Promis
   if (!/^\+?[0-9\s-]{8,16}$/.test(data.phone)) errors.phone = e.phone;
   if (!data.city) errors.city = e.city;
   if (!data.province) errors.province = e.province;
-  if (!data.discipline) errors.discipline = e.discipline;
+  const category = categories.find((c) => c === data.discipline);
+  if (!category) errors.discipline = e.discipline;
   if (data.bio.length < 40) errors.bio = e.bioShort;
   if (data.bio.length > 1500) errors.bio = e.bioLong;
   if (data.portfolioUrl && !/^https?:\/\/\S+\.\S+/.test(data.portfolioUrl))
@@ -62,42 +55,57 @@ export async function registerArtist(_prev: RegisterState, fd: FormData): Promis
   if (!data.ownership) errors.ownership = e.ownership;
   if (!data.dataConsent) errors.dataConsent = e.dataConsent;
 
-  const files = fd.getAll("works").filter((f): f is File => f instanceof File && f.size > 0);
-  if (files.length === 0) errors.works = e.noPhotos;
-  if (files.length > MAX_FILES) errors.works = e.tooManyPhotos(MAX_FILES);
-  for (const f of files) {
-    if (!IMAGE_TYPES[f.type]) errors.works = e.photoType;
-    else if (f.size > MAX_FILE_BYTES) errors.works = e.photoSize;
-  }
-
   if (Object.keys(errors).length > 0) {
     return { status: "error", message: e.attention, errors };
   }
 
   const reference = `R20-${new Date().getFullYear()}-${randomBytes(3).toString("hex").toUpperCase()}`;
-  const dir = path.join(STORE, reference);
+  const name = data.artistName || data.fullName;
 
   try {
-    await mkdir(dir, { recursive: true });
-    const saved = await Promise.all(
-      files.map(async (f, i) => {
-        const name = `work-${i + 1}.${IMAGE_TYPES[f.type]}`;
-        await writeFile(path.join(dir, name), Buffer.from(await f.arrayBuffer()));
-        return { file: name, originalName: f.name, bytes: f.size };
-      }),
-    );
-    await writeFile(
-      path.join(dir, "registration.json"),
-      JSON.stringify({ reference, submittedAt: new Date().toISOString(), status: "pending-review", ...data, works: saved }, null, 2),
-    );
+    const payload = await getPayload({ config });
+    const req = await createLocalReq({}, payload);
+    await initTransaction(req);
+    try {
+      const user = await payload.create({
+        collection: "users",
+        // Nobody knows this password: artists cannot log in until there is an artist area and email to set one.
+        data: { email: data.email, name: data.fullName, role: "artist", password: randomBytes(32).toString("hex") },
+        req,
+      });
+
+      const slug = slugify(name);
+      const taken = !slug || (await payload.count({ collection: "artists", where: { slug: { equals: slug } }, req })).totalDocs > 0;
+      await payload.create({
+        collection: "artists",
+        data: {
+          status: "draft",
+          slug: taken ? `${slug ?? ""}-${reference}`.replace(/^-/, "").toLowerCase() : slug!,
+          name,
+          category: category!, // checked above
+          location: data.city,
+          province: data.province,
+          contact: `${data.email}\n${data.phone}`,
+          bio: data.bio,
+          user: user.id,
+          application: Object.entries({ reference, submittedAt: new Date().toISOString(), ...data })
+            .filter(([, value]) => value !== "")
+            .map(([key, value]) => `${key}: ${value}`)
+            .join("\n"),
+        },
+        req,
+      });
+      await commitTransaction(req);
+    } catch (err) {
+      await killTransaction(req);
+      throw err;
+    }
   } catch (err) {
-    console.error("registration write failed", err);
-    return {
-      status: "error",
-      message: e.saveFailed,
-      errors: {},
-    };
+    if (err instanceof ValidationError && err.data.errors.some((x) => x.path === "email"))
+      return { status: "error", message: e.attention, errors: { email: e.emailTaken } };
+    console.error("registration failed", err);
+    return { status: "error", message: e.saveFailed, errors: {} };
   }
 
-  return { status: "success", reference, name: data.artistName || data.fullName, email: data.email };
+  return { status: "success", reference, name, email: data.email };
 }

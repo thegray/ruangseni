@@ -8,13 +8,13 @@ const belowSuperAdmin: Access = ({ req }) =>
 const belowSuperAdminOrSelf: Access = (args) =>
   belowSuperAdmin(args) || (args.req.user ? { id: { equals: args.req.user.id } } : false);
 
-/** Everyone who can log in: superadmins (also see private files), admins (run Ruang20) and members (accepted artists). */
+/** Everyone who can log in: superadmins (also see private files), admins (run Ruang20), members, and artists (created by the registration form; accepted once an admin publishes their profile). */
 export const Users: CollectionConfig = {
   slug: "users",
   auth: true,
   admin: { useAsTitle: "email", defaultColumns: ["email", "name", "role"] },
   access: {
-    // Accounts are created by admins (e.g. after accepting a registration), never by public sign-up.
+    // Admins only: the registration form creates artist accounts on the server, in register/actions.ts.
     create: adminOnly,
     read: belowSuperAdminOrSelf,
     update: belowSuperAdminOrSelf,
@@ -27,7 +27,10 @@ export const Users: CollectionConfig = {
       async ({ data, operation, req }) => {
         if (operation === "create") {
           const { totalDocs } = await req.payload.count({ collection: "users", overrideAccess: true, req });
-          if (totalDocs === 0) data.role = "superadmin";
+          if (totalDocs === 0) {
+            if (data.role === "artist") throw new Error("Create the first superadmin in /admin before accepting registrations.");
+            data.role = "superadmin";
+          }
         }
         return data;
       },
@@ -44,6 +47,7 @@ export const Users: CollectionConfig = {
         { label: "Superadmin", value: "superadmin" },
         { label: "Admin", value: "admin" },
         { label: "Member", value: "member" },
+        { label: "Artist", value: "artist" },
       ],
       // Checked on the server too: only a superadmin (or a script, which has no user) can grant superadmin.
       filterOptions: ({ options, req }) =>

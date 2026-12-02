@@ -140,7 +140,17 @@ export interface Artist {
   generateSlug?: boolean | null;
   slug: string;
   name: string;
-  category: 'Painting' | 'Sculpture' | 'Printmaking' | 'Photography' | 'Textile' | 'Mixed media';
+  category:
+    | 'Painting'
+    | 'Drawing'
+    | 'Sculpture'
+    | 'Printmaking'
+    | 'Photography'
+    | 'Textile'
+    | 'Ceramics'
+    | 'Mixed media'
+    | 'Performance'
+    | 'Digital media';
   /**
    * Town or regency, e.g. Pedan, Klaten
    */
@@ -150,6 +160,14 @@ export interface Artist {
    * Only admins can see this.
    */
   contact?: string | null;
+  /**
+   * The artist's account.
+   */
+  user?: (number | null) | User;
+  /**
+   * What the artist sent in the registration form. Only admins can see this.
+   */
+  application?: string | null;
   portrait?: (number | null) | Media;
   bornPlace?: string | null;
   bornYear?: number | null;
@@ -188,6 +206,34 @@ export interface Artist {
   updatedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name?: string | null;
+  role: 'superadmin' | 'admin' | 'member' | 'artist';
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -245,34 +291,6 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name?: string | null;
-  role: 'superadmin' | 'admin' | 'member';
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "artworks".
  */
 export interface Artwork {
@@ -291,7 +309,17 @@ export interface Artwork {
   name: string;
   originalTitle?: string | null;
   description?: string | null;
-  category: 'Painting' | 'Sculpture' | 'Printmaking' | 'Photography' | 'Textile' | 'Mixed media';
+  category:
+    | 'Painting'
+    | 'Drawing'
+    | 'Sculpture'
+    | 'Printmaking'
+    | 'Photography'
+    | 'Textile'
+    | 'Ceramics'
+    | 'Mixed media'
+    | 'Performance'
+    | 'Digital media';
   /**
    * e.g. Acrylic on canvas
    */
@@ -431,6 +459,8 @@ export interface ArtistsSelect<T extends boolean = true> {
   location?: T;
   province?: T;
   contact?: T;
+  user?: T;
+  application?: T;
   portrait?: T;
   bornPlace?: T;
   bornYear?: T;

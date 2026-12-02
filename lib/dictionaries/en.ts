@@ -1,4 +1,4 @@
-import type { Discipline, SizeClass, Work } from "../data";
+import type { Discipline, SizeClass } from "../data";
 
 export const en = {
   langName: "English",
@@ -10,7 +10,6 @@ export const en = {
     collection: "Collection",
     gallery: "Gallery",
     artists: "Artists",
-    membership: "Membership",
     about: "About",
     register: "Apply",
     openMenu: "Open menu",
@@ -23,8 +22,6 @@ export const en = {
     tagline: "Ruang means space. Ruang20 is an art community where artists and art lovers meet and grow together.",
     see: "See",
     join: "Join",
-    legal: "Legal support",
-    rights: "Rights registration",
     secretariat: "Secretariat",
     copyright: "Ruang20 Artists Association",
     ownership: "All artworks remain the property of their artists.",
@@ -39,11 +36,15 @@ export const en = {
   },
   categories: {
     Painting: "Painting",
+    Drawing: "Drawing",
     Sculpture: "Sculpture",
     Printmaking: "Printmaking",
     Photography: "Photography",
     Textile: "Textile",
+    Ceramics: "Ceramics",
     "Mixed media": "Mixed media",
+    Performance: "Performance",
+    "Digital media": "Digital media",
   } satisfies Record<Discipline, string>,
   sizes: { Small: "Small", Medium: "Medium", Large: "Large" } satisfies Record<SizeClass, string>,
   sizeRanges: { Small: "up to 60 cm", Medium: "60 to 100 cm", Large: "over 100 cm" } satisfies Record<SizeClass, string>,
@@ -87,7 +88,7 @@ export const en = {
     joiningKicker: "Joining",
     joiningTitle: "Becoming one of the twenty",
     steps: [
-      { verb: "Apply", text: "Tell us who you are, what you make, and share a few works. It takes about ten minutes." },
+      { verb: "Apply", text: "Tell us who you are, and what you make. It takes about five minutes." },
       { verb: "Meet", text: "We get to know you and your practice, in person or by video call, before choosing the twenty." },
       { verb: "Grow", text: "We stay with you through exhibitions, introductions and sales until your work is on steady ground." },
     ],
@@ -171,20 +172,10 @@ export const en = {
     back: "Collection",
     medium: "Medium",
     dimensions: "Dimensions",
-    rights: {
-      Recorded: {
-        title: "Copyright recorded",
-        text: "This work is recorded through the association. Reproduction needs the artist's written permission.",
-      },
-      "In process": {
-        title: "Copyright record in process",
-        text: "The association is preparing the record for this work. Reproduction needs the artist's written permission.",
-      },
-      "Public domain": {
-        title: "Public domain",
-        text: "Copyright on this work has expired. It is shown here as a sample and is not part of the association's collection.",
-      },
-    } satisfies Record<Work["ipStatus"], { title: string; text: string }>,
+    publicDomain: {
+      title: "Public domain",
+      text: "Copyright on this work has expired. It is shown here as a sample and is not part of the association's collection.",
+    },
     subjectSimilar: "Similar to",
     subjectEnquiry: "Enquiry",
     askSimilar: "Ask about similar works",
@@ -227,88 +218,17 @@ export const en = {
     size: "Size",
     fullDetails: "Full details in a new tab",
   },
-  membership: {
-    metaTitle: "Membership",
-    metaDescription: "What the twenty Ruang20 artists get: legal support, copyright registration and membership.",
-    title: ["Protection for", "the people who", "make the work"],
-    text: "Each of the twenty gets legal support, copyright registration and a collective voice, so the space we give them is safe to grow in.",
-    apply: "Apply for one of 20 places",
-    imageAlt: "Creating Harmony, acrylic on canvas by Eric Pradana",
-    pillars: [
-      {
-        id: "legal",
-        title: "Legal support",
-        lead: "Help reading, writing and enforcing the agreements that come with selling art.",
-        items: [
-          "Review of sale, consignment and commission agreements before you sign",
-          "Template contracts in Bahasa Indonesia and English",
-          "Mediation when a buyer, gallery or organiser does not pay or return work",
-          "Referral to partner lawyers when a dispute needs to go further",
-        ],
-      },
-      {
-        id: "ip",
-        title: "Intellectual property",
-        lead: "Your images are copied more often than you know. A record makes your ownership easy to prove.",
-        items: [
-          "Preparing and filing copyright records (pencatatan ciptaan) with DJKI",
-          "Organised archive of your works with dates, sizes and photographs",
-          "Guidance on licensing reproductions, prints and merchandise",
-          "Takedown requests when your work is used without permission online",
-        ],
-      },
-      {
-        id: "association",
-        title: "Association membership",
-        lead: "A registered association gives individual artists a collective voice and a legal body to stand behind them.",
-        items: [
-          "Voting membership in the association assembly",
-          "Member card and letter of membership for grants and residencies",
-          "Priority for association exhibitions and fairs",
-          "A public profile and portfolio in the Ruang20 collection",
-        ],
-      },
-    ],
-    faqTitle: "Questions artists ask",
-    faqs: [
-      {
-        q: "Why only 20?",
-        a: "Because twenty is a number we can truly look after. We would rather stay closely with twenty artists until their work is stable than spread thin across hundreds. Once it runs well, we will open more places.",
-      },
-      {
-        q: "Who can apply?",
-        a: "Young artists who make original work, in any discipline. You do not need a degree or a gallery. Students in their final year are welcome too.",
-      },
-      {
-        q: "Does the association take a share of my sales?",
-        a: "No. Enquiries from the collection go to you through the secretariat, and whatever you agree with the buyer is between you and the buyer.",
-      },
-      {
-        q: "Who owns the images I upload?",
-        a: "You do. By registering you allow the association to show the images on this website and in association materials, and nothing more. You can withdraw that permission at any time.",
-      },
-      {
-        q: "What happens to my personal data?",
-        a: "Your phone number, address and ID details stay in the member registry and are never shown publicly. Only your name, city, bio and works appear on your profile.",
-      },
-      {
-        q: "How long does review take?",
-        a: "The secretariat aims to reply within two weeks of receiving a complete registration.",
-      },
-    ],
-  },
   register: {
     metaTitle: "Apply",
     metaDescription: "Apply for one of the first twenty places at Ruang20.",
     title: ["Apply for", "one of 20"],
     text: "We are choosing the first twenty young artists to give space to exhibit, to be known and to sell. Tell us about yourself and your work. We read every application and will contact you within two weeks.",
     privacy:
-      "Your phone number and birth date stay private in the member registry. Only your name, city, bio and works can appear publicly, and only after you approve your profile.",
+      "Your phone number and birth date stay private. Only your name, city, bio and works can appear publicly, and only after you approve your profile.",
   },
   form: {
-    steps: ["About you", "Your practice", "Your works", "Services"],
+    steps: ["About you", "Your practice", "Confirm"],
     progress: "Application progress",
-    consentLegend: "Services and consent",
     optional: "(optional)",
     fullName: "Full name",
     fullNameHint: "As written on your KTP.",
@@ -325,18 +245,6 @@ export const en = {
     chooseProvince: "Choose a province",
     discipline: "Main discipline",
     chooseOne: "Choose one",
-    disciplines: [
-      "Painting",
-      "Drawing",
-      "Sculpture",
-      "Printmaking",
-      "Photography",
-      "Textile and batik",
-      "Ceramics",
-      "Mixed media",
-      "Performance",
-      "Digital and new media",
-    ],
     yearsActive: "Years practising",
     education: "Education or training",
     educationHint: "A school, a studio, a teacher, or self-taught.",
@@ -345,19 +253,6 @@ export const en = {
     portfolio: "Website or portfolio link",
     instagram: "Instagram",
     instagramPlaceholder: "@yourname",
-    photos: "Photos of your work",
-    drop: "Drop photos here or choose files",
-    dropHint: (max: number, added: number) => `Up to ${max} photos, JPG, PNG or WebP, 4 MB each. ${added}/${max} added.`,
-    remove: (name: string) => `Remove ${name}`,
-    worksNote: "Titles, media and sizes",
-    worksNoteHint: "One line per photo, for example: A Long Night, acrylic on canvas, 40 x 60 cm.",
-    servicesQ: "Which services are you interested in?",
-    services: [
-      { v: "legal", l: "Legal support", d: "Contracts, consignment, disputes" },
-      { v: "ip", l: "Copyright registration", d: "Recording my works with DJKI" },
-      { v: "association", l: "Association membership", d: "Voting member, member card" },
-      { v: "showcase", l: "Public showcase", d: "Profile and works on this site" },
-    ],
     howHeard: "How did you hear about us?",
     howHeardOptions: [
       "Another artist",
@@ -381,6 +276,7 @@ export const en = {
     errors: {
       fullName: "Please enter your full name.",
       email: "Please enter a valid email address.",
+      emailTaken: "This email is already registered.",
       phone: "Please enter a phone or WhatsApp number.",
       city: "Please tell us where you work.",
       province: "Please choose a province.",
@@ -390,11 +286,6 @@ export const en = {
       portfolio: "Links should start with https://",
       ownership: "We can only accept work you made yourself.",
       dataConsent: "We need your permission to store your details.",
-      noPhotos: "Please add at least one photo of your work.",
-      tooManyPhotos: (max: number) => `Please add no more than ${max} photos.`,
-      photoType: "Photos must be JPG, PNG or WebP.",
-      photoSize: "Each photo must be 4 MB or smaller.",
-      photoBoth: "Photos must be JPG, PNG or WebP, and 4 MB or smaller.",
       attention: "Some details need attention.",
       saveFailed: "We could not save your application. Please try again in a moment.",
     },

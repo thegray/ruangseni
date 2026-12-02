@@ -48,7 +48,7 @@ export default buildConfig({
   secret: env("PAYLOAD_SECRET"),
   db: postgresAdapter({
     pool: { connectionString: env("DATABASE_URL") },
-    // Schema changes in production go through migrations (bun run payload migrate), never automatic push.
+    // Production schema changes are applied by hand: run the SQL of each new migration (see scripts/prod-sql.ts), never automatic push.
     migrationDir: path.resolve(dirname, "migrations"),
   }),
   plugins: [

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Link } from "@/components/i18n";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, SealCheck, HourglassMedium } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, ArrowRight, SealCheck } from "@phosphor-icons/react/dist/ssr";
 import { getCatalogue } from "@/lib/catalogue";
 import { formatSize } from "@/lib/data";
 import { ArtworkCard, Bezel, Container, MediaImage, PillLink } from "@/components/ui";
@@ -25,7 +25,6 @@ export default async function WorkPage(props: PageProps<"/[lang]/collection/[slu
   if (!work) notFound();
   const { t } = await getI18n();
   const p = t.work;
-  const rights = p.rights;
 
   const index = works.findIndex((w) => w.slug === work.slug);
   const prev = works[(index - 1 + works.length) % works.length];
@@ -81,17 +80,15 @@ export default async function WorkPage(props: PageProps<"/[lang]/collection/[slu
               )}
             </dl>
 
-            <Bezel className="mt-10" core="flex items-start gap-4 p-6">
-              {work.ipStatus === "In process" ? (
-                <HourglassMedium size={28} weight="light" className="shrink-0 text-muted" />
-              ) : (
+            {work.ipStatus === "Public domain" && (
+              <Bezel className="mt-10" core="flex items-start gap-4 p-6">
                 <SealCheck size={28} weight="light" className="shrink-0 text-accent-text" />
-              )}
-              <div>
-                <p className="font-medium">{rights[work.ipStatus].title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{rights[work.ipStatus].text}</p>
-              </div>
-            </Bezel>
+                <div>
+                  <p className="font-medium">{p.publicDomain.title}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">{p.publicDomain.text}</p>
+                </div>
+              </Bezel>
+            )}
 
             <div className="mt-10">
               <PillLink

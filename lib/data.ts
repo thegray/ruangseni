@@ -4,7 +4,17 @@
 
 import { sampleArtists, sampleWorks } from "./sample-data";
 
-export type Discipline = "Painting" | "Sculpture" | "Printmaking" | "Photography" | "Textile" | "Mixed media";
+export type Discipline =
+  | "Painting"
+  | "Drawing"
+  | "Sculpture"
+  | "Printmaking"
+  | "Photography"
+  | "Textile"
+  | "Ceramics"
+  | "Mixed media"
+  | "Performance"
+  | "Digital media";
 
 /** Centimetres per unit. */
 export const sizeUnits = { mm: 0.1, cm: 1, m: 100, in: 2.54, ft: 30.48 };
@@ -26,7 +36,18 @@ export type Work = {
   note?: string;
 };
 
-export const categories: Discipline[] = ["Painting", "Sculpture", "Printmaking", "Photography", "Textile", "Mixed media"];
+export const categories: Discipline[] = [
+  "Painting",
+  "Drawing",
+  "Sculpture",
+  "Printmaking",
+  "Photography",
+  "Textile",
+  "Ceramics",
+  "Mixed media",
+  "Performance",
+  "Digital media",
+];
 
 export type Artist = {
   slug: string;

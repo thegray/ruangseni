@@ -1,9 +1,10 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, ImageSquare, SpinnerGap, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, Check, SpinnerGap } from "@phosphor-icons/react";
 import { Link, useI18n } from "@/components/i18n";
+import { categories } from "@/lib/data";
 import { dictionaries } from "@/lib/i18n";
 import { registerArtist, type RegisterState } from "./actions";
 
@@ -22,12 +23,9 @@ const stored = dictionaries.en.form;
 const STEPS = [
   { fields: ["fullName", "artistName", "email", "phone", "birthPlace", "birthDate", "city", "province"] },
   { fields: ["discipline", "yearsActive", "education", "bio", "portfolioUrl", "instagram"] },
-  { fields: ["works", "worksNote"] },
-  { fields: ["services", "howHeard", "ownership", "dataConsent"] },
+  { fields: ["howHeard", "ownership", "dataConsent"] },
 ];
 
-const MAX_FILES = 5;
-const MAX_FILE_BYTES = 4 * 1024 * 1024;
 const initial: RegisterState = { status: "idle" };
 
 function omit(obj: Record<string, string>, key: string) {
@@ -85,7 +83,12 @@ export function RegisterForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   // Surface server-side validation on the first step that has a problem.
   const [state, formAction, pending] = useActionState(async (prev: RegisterState, fd: FormData) => {
-    const result = await registerArtist(prev, fd);
+    let result: RegisterState;
+    try {
+      result = await registerArtist(prev, fd);
+    } catch {
+      result = { status: "error", message: f.errors.saveFailed, errors: {} };
+    }
     if (result.status === "error") {
       setErrors(result.errors);
       const first = STEPS.findIndex((s) => s.fields.some((f) => result.errors[f]));
@@ -95,17 +98,9 @@ export function RegisterForm() {
     }
     return result;
   }, initial);
-  const [files, setFiles] = useState<{ file: File; url: string }[]>([]);
-  const [dragging, setDragging] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const stepRefs = useRef<(HTMLFieldSetElement | null)[]>([]);
   const reduce = useReducedMotion();
-
-  const fileUrls = useRef(files);
-  useEffect(() => {
-    fileUrls.current = files;
-  }, [files]);
-  useEffect(() => () => fileUrls.current.forEach((f) => URL.revokeObjectURL(f.url)), []);
 
   const describe = (name: string, hint?: boolean) =>
     ({
@@ -125,7 +120,6 @@ export function RegisterForm() {
         if (input.name && !input.checkValidity() && !next[input.name]) next[input.name] = input.validationMessage;
       },
     );
-    if (i === 2 && files.length === 0) next.works = f.errors.noPhotos;
     setErrors((prev) => {
       const cleared = { ...prev };
       STEPS[i].fields.forEach((f) => delete cleared[f]);
@@ -143,27 +137,6 @@ export function RegisterForm() {
     if (validateStep(step)) setStep((s) => Math.min(s + 1, STEPS.length - 1));
   }
 
-  function addFiles(list: FileList | null) {
-    if (!list) return;
-    const incoming = Array.from(list);
-    const rejected = incoming.find((f) => !["image/jpeg", "image/png", "image/webp"].includes(f.type) || f.size > MAX_FILE_BYTES);
-    const accepted = incoming
-      .filter((f) => ["image/jpeg", "image/png", "image/webp"].includes(f.type) && f.size <= MAX_FILE_BYTES)
-      .slice(0, MAX_FILES - files.length)
-      .map((file) => ({ file, url: URL.createObjectURL(file) }));
-    setFiles((prev) => [...prev, ...accepted]);
-    setErrors((prev) =>
-      rejected ? { ...prev, works: f.errors.photoBoth } : omit(prev, "works"),
-    );
-  }
-
-  function removeFile(i: number) {
-    setFiles((prev) => {
-      URL.revokeObjectURL(prev[i].url);
-      return prev.filter((_, idx) => idx !== i);
-    });
-  }
-
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     for (let i = 0; i < STEPS.length; i++) {
@@ -173,8 +146,6 @@ export function RegisterForm() {
       }
     }
     const fd = new FormData(e.currentTarget);
-    fd.delete("works");
-    files.forEach((f) => fd.append("works", f.file));
     startTransition(() => formAction(fd));
   }
 
@@ -214,7 +185,7 @@ export function RegisterForm() {
       <input type="hidden" name="lang" value={lang} />
       <div className="rounded-[calc(1.75rem-0.375rem)] bg-surface p-6 md:p-10">
         {/* Progress */}
-        <ol className="grid grid-cols-4 gap-2" aria-label={f.progress}>
+        <ol className="grid grid-cols-3 gap-2" aria-label={f.progress}>
           {STEPS.map((s, i) => (
             <li key={i}>
               <button
@@ -299,9 +270,9 @@ export function RegisterForm() {
               <option value="" disabled>
                 {f.chooseOne}
               </option>
-              {f.disciplines.map((d, i) => (
-                <option key={stored.disciplines[i]} value={stored.disciplines[i]}>
-                  {d}
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {t.categories[c]}
                 </option>
               ))}
             </select>
@@ -323,98 +294,8 @@ export function RegisterForm() {
           </Field>
         </fieldset>
 
-        <fieldset ref={(el) => { stepRefs.current[2] = el; }} hidden={step !== 2} className="mt-8 grid gap-6">
+        <fieldset ref={(el) => { stepRefs.current[2] = el; }} hidden={step !== 2} className="mt-8 grid gap-8">
           <legend className="sr-only">{f.steps[2]}</legend>
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium" id="works-label">
-              {f.photos}
-            </span>
-            <label
-              htmlFor="works"
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragging(true);
-              }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDragging(false);
-                addFiles(e.dataTransfer.files);
-              }}
-              className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[1.25rem] border border-dashed px-6 py-12 text-center transition-colors duration-500 ease-spring ${
-                dragging || errors.works ? "border-accent bg-accent-soft" : "border-line-strong bg-bg hover:bg-ink/[0.03]"
-              } ${files.length >= MAX_FILES ? "pointer-events-none opacity-50" : ""}`}
-            >
-              <ImageSquare size={32} weight="light" className="text-accent-text" />
-              <span className="font-medium">{f.drop}</span>
-              <span className="text-xs text-muted">
-                {f.dropHint(MAX_FILES, files.length)}
-              </span>
-              <input
-                id="works"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
-                aria-labelledby="works-label"
-                aria-describedby={errors.works ? "works-error" : undefined}
-                className="sr-only"
-                onChange={(e) => {
-                  addFiles(e.target.files);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-            {errors.works && (
-              <p id="works-error" className="text-sm text-accent-text">
-                {errors.works}
-              </p>
-            )}
-          </div>
-
-          {files.length > 0 && (
-            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-              {files.map((file, i) => (
-                <li key={file.url} className="group relative aspect-square overflow-hidden bg-surface-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
-                  <img src={file.url} alt={file.file.name} className="size-full object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => removeFile(i)}
-                    aria-label={f.remove(file.file.name)}
-                    className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-lg bg-black/60 text-white backdrop-blur transition-transform duration-300 ease-spring hover:scale-105"
-                  >
-                    <X size={14} weight="light" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <Field name="worksNote" label={f.worksNote} optional error={errors.worksNote} hint={f.worksNoteHint}>
-            <textarea {...describe("worksNote", true)} rows={4} className={`${inputCls} resize-y`} />
-          </Field>
-        </fieldset>
-
-        <fieldset ref={(el) => { stepRefs.current[3] = el; }} hidden={step !== 3} className="mt-8 grid gap-8">
-          <legend className="sr-only">{f.consentLegend}</legend>
-          <div>
-            <p className="text-sm font-medium">{f.servicesQ}</p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              {f.services.map((s) => (
-                <label
-                  key={s.v}
-                  className="flex cursor-pointer items-start gap-3 rounded-[1.25rem] bg-bg p-4 ring-1 ring-line-strong transition-all duration-300 has-[:checked]:bg-accent-soft has-[:checked]:ring-accent"
-                >
-                  <input type="checkbox" name="services" value={s.v} defaultChecked className="mt-1 size-4 accent-[var(--accent)]" />
-                  <span>
-                    <span className="block font-medium">{s.l}</span>
-                    <span className="block text-sm text-muted">{s.d}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-
           <Field name="howHeard" label={f.howHeard} optional>
             <select {...describe("howHeard")} defaultValue="" className={inputCls}>
               <option value="">{f.chooseOne}</option>

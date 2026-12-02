@@ -256,19 +256,19 @@ export default async function Home() {
           <Reveal>
             <h2 className="text-4xl font-semibold tracking-tighter md:text-6xl">{h.browse}</h2>
           </Reveal>
-          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {categories.map((c, i) => {
               const inCategory = works.filter((w) => w.category === c);
               const cover = inCategory[0];
               return (
-                <Reveal as="li" key={c} delay={(i % 3) * 0.05}>
+                <Reveal as="li" key={c} delay={(i % 5) * 0.05}>
                   <Link
                     href={cover ? `/collection?category=${encodeURIComponent(c)}` : "/register"}
                     className="group relative flex min-h-48 flex-col justify-end overflow-hidden rounded-[1.75rem] p-6 ring-1 ring-line transition-transform duration-500 ease-spring active:scale-[0.99]"
                   >
                     {cover && (
                       <>
-                        <MediaImage src={cover.image} srcSet={cover.imageSet} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover transition-transform duration-[1200ms] ease-spring group-hover:scale-105" />
+                        <MediaImage src={cover.image} srcSet={cover.imageSet} alt="" fill sizes="(min-width: 1024px) 20vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-[1200ms] ease-spring group-hover:scale-105" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-black/0" />
                       </>
                     )}

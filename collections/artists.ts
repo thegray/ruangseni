@@ -11,7 +11,7 @@ const renameWorks: CollectionAfterChangeHook = async ({ doc, operation, previous
 
 export const Artists: CollectionConfig = {
   slug: "artists",
-  admin: { useAsTitle: "name", defaultColumns: ["name", "category", "location", "status", "updatedAt"] },
+  admin: { useAsTitle: "name", defaultColumns: ["name", "category", "location", "status", "updatedAt"], listSearchableFields: ["name", "application"] },
   access: {
     create: adminOnly,
     read: ({ req }) => isAdmin(req.user) || { status: { equals: "published" } },
@@ -40,6 +40,19 @@ export const Artists: CollectionConfig = {
       // Phone, email, home address: personal data, never sent to the public site or API.
       access: { read: adminField },
       admin: { description: "Only admins can see this." },
+    },
+    {
+      name: "user",
+      type: "relationship",
+      relationTo: "users",
+      access: { read: adminField },
+      admin: { position: "sidebar", description: "The artist's account." },
+    },
+    {
+      name: "application",
+      type: "textarea",
+      access: { read: adminField },
+      admin: { readOnly: true, rows: 16, condition: (data) => Boolean(data.application), description: "What the artist sent in the registration form. Only admins can see this." },
     },
     { name: "portrait", type: "upload", relationTo: "media" },
     { name: "bornPlace", type: "text" },
