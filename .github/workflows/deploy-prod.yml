@@ -58,5 +58,6 @@ jobs:
       - run: >
           gcloud run deploy "$SERVICE"
           --image "$IMAGE" --region "$REGION"
+          --service-account "ruang20-run@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com"
           --env-vars-file "$RUNNER_TEMP/env.yaml"
           --allow-unauthenticated --memory 1Gi --min-instances 0 --max-instances 3
