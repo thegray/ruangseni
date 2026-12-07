@@ -1,0 +1,62 @@
+# Production deploy to Cloud Run. Runs only when a tag v* is pushed:
+#   git tag v1.0.0 && git push origin v1.0.0
+# Schema changes are NOT applied here: run each new migration's SQL by hand first (scripts/prod-sql.ts).
+name: Deploy prod (Cloud Run)
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency: deploy-prod
+
+env:
+  REGION: asia-southeast1 # Singapore, next to the Neon database
+  SERVICE: ruang20
+  IMAGE: asia-southeast1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/ruang20/web:${{ github.ref_name }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # Workload Identity Federation, no JSON key
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_PRIVATE_ACCESS_KEY_ID: ${{ secrets.R2_PRIVATE_ACCESS_KEY_ID }}
+      R2_PRIVATE_SECRET_ACCESS_KEY: ${{ secrets.R2_PRIVATE_SECRET_ACCESS_KEY }}
+      R2_PUBLIC_BUCKET: ${{ secrets.R2_PUBLIC_BUCKET }}
+      R2_PRIVATE_BUCKET: ${{ secrets.R2_PRIVATE_BUCKET }}
+      R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+      - run: docker build -t "$IMAGE" . && docker push "$IMAGE"
+
+      # JSON is valid YAML, and this way values with commas or quotes survive.
+      # shortcut: runtime secrets are plain Cloud Run env vars (visible to project viewers); move to Secret Manager (--set-secrets) if others get GCP access.
+      - run: >
+          node -e 'const k=["DATABASE_URL","PAYLOAD_SECRET","R2_ENDPOINT","R2_ACCESS_KEY_ID","R2_SECRET_ACCESS_KEY","R2_PRIVATE_ACCESS_KEY_ID","R2_PRIVATE_SECRET_ACCESS_KEY","R2_PUBLIC_BUCKET","R2_PRIVATE_BUCKET","R2_PUBLIC_URL"];
+          for (const n of k) if (!process.env[n]) throw new Error(n + " secret is missing");
+          console.log(JSON.stringify(Object.fromEntries(k.map(n=>[n,process.env[n]]))))' > "$RUNNER_TEMP/env.yaml"
+      - run: >
+          gcloud run deploy "$SERVICE"
+          --image "$IMAGE" --region "$REGION"
+          --env-vars-file "$RUNNER_TEMP/env.yaml"
+          --allow-unauthenticated --memory 1Gi --min-instances 0 --max-instances 3

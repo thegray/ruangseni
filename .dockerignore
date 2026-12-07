@@ -1,0 +1,5 @@
+# Root-level only: .next/standalone/node_modules is kept.
+node_modules
+.git
+# next build copies .env into .next/standalone too.
+**/.env*
