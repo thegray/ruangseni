@@ -38,6 +38,12 @@ jobs:
         with:
           node-version: 24
       - uses: oven-sh/setup-bun@v2
+      # Fails fast naming any missing secret. JSON is valid YAML, and this way values with commas or quotes survive.
+      # shortcut: runtime secrets are plain Cloud Run env vars (visible to project viewers); move to Secret Manager (--set-secrets) if others get GCP access.
+      - run: >
+          node -e 'const k=["DATABASE_URL","PAYLOAD_SECRET","R2_ENDPOINT","R2_ACCESS_KEY_ID","R2_SECRET_ACCESS_KEY","R2_PRIVATE_ACCESS_KEY_ID","R2_PRIVATE_SECRET_ACCESS_KEY","R2_PUBLIC_BUCKET","R2_PRIVATE_BUCKET","R2_PUBLIC_URL"];
+          const miss=k.filter(n=>!process.env[n]); if (miss.length) { console.error("::error::Missing secrets in the production environment: "+miss.join(", ")); process.exit(1); }
+          console.log(JSON.stringify(Object.fromEntries(k.map(n=>[n,process.env[n]]))))' > "$RUNNER_TEMP/env.yaml"
       - run: bun install --frozen-lockfile
       - run: bun run build
 
@@ -49,12 +55,6 @@ jobs:
       - run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
       - run: docker build -t "$IMAGE" . && docker push "$IMAGE"
 
-      # JSON is valid YAML, and this way values with commas or quotes survive.
-      # shortcut: runtime secrets are plain Cloud Run env vars (visible to project viewers); move to Secret Manager (--set-secrets) if others get GCP access.
-      - run: >
-          node -e 'const k=["DATABASE_URL","PAYLOAD_SECRET","R2_ENDPOINT","R2_ACCESS_KEY_ID","R2_SECRET_ACCESS_KEY","R2_PRIVATE_ACCESS_KEY_ID","R2_PRIVATE_SECRET_ACCESS_KEY","R2_PUBLIC_BUCKET","R2_PRIVATE_BUCKET","R2_PUBLIC_URL"];
-          for (const n of k) if (!process.env[n]) throw new Error(n + " secret is missing");
-          console.log(JSON.stringify(Object.fromEntries(k.map(n=>[n,process.env[n]]))))' > "$RUNNER_TEMP/env.yaml"
       - run: >
           gcloud run deploy "$SERVICE"
           --image "$IMAGE" --region "$REGION"
