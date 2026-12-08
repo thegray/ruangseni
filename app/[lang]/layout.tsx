@@ -65,6 +65,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <SiteNav />
           <main className="flex-1">{children}</main>
           <SiteFooter />
+          {/* Vercel hosts only dev now (VERCEL is set there), so this never shows on prod. */}
+          {process.env.VERCEL && (
+            <p className="w-full bg-red-600 py-2 text-center text-xs font-semibold tracking-widest text-white uppercase">
+              Dev env
+            </p>
+          )}
         </LocaleProvider>
       </body>
     </html>
