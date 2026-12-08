@@ -42,6 +42,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: dirname },
+    components: { providers: ["/components/dev-env-bar#DevEnvAdminBar"] },
   },
   collections: [Artists, Artworks, Media, PrivateFiles, Users],
   globals: [Home],

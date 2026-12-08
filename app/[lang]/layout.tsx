@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Barlow, Geist_Mono, Ubuntu } from "next/font/google";
 import { SiteNav } from "@/components/site-nav";
+import { DevEnvBar } from "@/components/dev-env-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { LocaleProvider } from "@/components/i18n";
 import { hasLocale, locales } from "@/lib/i18n";
@@ -65,12 +66,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <SiteNav />
           <main className="flex-1">{children}</main>
           <SiteFooter />
-          {/* Vercel hosts only dev now (VERCEL is set there), so this never shows on prod. */}
-          {process.env.VERCEL && (
-            <p className="w-full bg-red-600 py-2 text-center text-xs font-semibold tracking-widest text-white uppercase">
-              Dev env
-            </p>
-          )}
+          <DevEnvBar />
         </LocaleProvider>
       </body>
     </html>
