@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // File tracing misses sharp's native libvips files, and Payload fails without them.
   outputFileTracingIncludes: { "/**": ["./node_modules/@img/**/*"] },
+  // Vercel hosts only dev now: tell search engines not to index any page or file, even one linked from elsewhere.
+  headers: async () =>
+    process.env.VERCEL ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : [],
 };
 
 export default withPayload(nextConfig, { devBundleServerPackages: false });
